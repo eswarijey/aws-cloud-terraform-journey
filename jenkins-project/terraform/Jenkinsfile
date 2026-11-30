@@ -1,0 +1,40 @@
+pipeline {
+  agent any
+
+  parameters {
+    string(name: 'NAME', defaultValue: 'Esh', description: 'Who is running this?')
+    choice(name: 'ENV', choices: ['dev', 'test', 'prod'], description: 'Pretend environment')
+  }
+
+  stages {
+    stage('Checkout info') {
+      steps {
+        sh 'ls -la'
+        sh 'git log -1 --oneline'
+      }
+    }
+    stage('Greet') {
+      steps {
+        echo "Hello ${params.NAME}, deploying to ${params.ENV}"
+      }
+    }
+    stage('Check Terraform files') {
+      steps {
+        dir('jenkins-project/terraform') {
+          sh 'ls *.tf'
+        }
+      }
+    }
+    stage('Prod approval') {
+      when { expression { params.ENV == 'prod' } }
+      steps {
+        input message: 'Deploy to PROD?'
+      }
+    }
+  }
+
+  post {
+    success { echo 'Pipeline passed ✅' }
+    failure { echo 'Pipeline failed ❌' }
+  }
+}
