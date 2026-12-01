@@ -28,7 +28,9 @@ pipeline {
     stage('Prod approval') {
       when { expression { params.ENV == 'prod' } }
       steps {
-        input message: 'Deploy to PROD?'
+        input message: 'Deploy to PROD?',
+          ok: "Approve",
+          submitter: "eswari-admin"
       }
     }
   }
