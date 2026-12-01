@@ -1,6 +1,10 @@
 pipeline {
   agent any
 
+  triggers {
+    pollSCM('H/2 * * * *')
+  }
+  
   parameters {
     string(name: 'NAME', defaultValue: 'Esh', description: 'Who is running this?')
     choice(name: 'ENV', choices: ['dev', 'test', 'prod'], description: 'Pretend environment')
