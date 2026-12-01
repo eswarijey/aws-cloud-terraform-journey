@@ -9,7 +9,7 @@ pipeline {
     }
     stage('Plan') {
       when { expression { params.ACTION != 'destroy' } }
-      steps { dir('vpc-project/terraform') { sh 'terraform plan -input=false -out=tfplan' } }
+      steps { dir('vpc-project/terraform') { sh 'terraform plan -input=false -var-file=terraform.tfvars -out=tfplan' } }
     }
     stage('Approval') {
       when { expression { params.ACTION != 'plan' } }
@@ -21,7 +21,7 @@ pipeline {
     }
     stage('Destroy') {
       when { expression { params.ACTION == 'destroy' } }
-      steps { dir('vpc-project/terraform') { sh 'terraform destroy -auto-approve -input=false' } }
+      steps { dir('vpc-project/terraform') { sh 'terraform destroy -auto-approve -input=false -var-file=terraform.tfvars' } }
     }
   }
 }
